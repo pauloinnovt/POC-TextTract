@@ -1,0 +1,105 @@
+﻿@{
+    ViewData["Title"] = "Extração de Arquivo";
+}
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        padding: 3rem 1rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .result-card {
+        display: none; /* Oculto inicialmente */
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+
+    /* Mantém a formatação original do texto (quebras de linha) */
+    .text-content {
+        white-space: pre-wrap;
+        font-family: 'Consolas', 'Monaco', monospace;
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 5px solid #2575fc;
+        max-height: 500px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+        color: #333;
+    }
+</style>
+
+<div class="text-center hero-section">
+    <h1 class="display-4 fw-bold">Visualizador de Documentos</h1>
+    <p class="lead">Extraia e visualize o conteúdo do arquivo MATRIZ-24.2 instantaneamente.</p>
+
+    <div class="mt-4">
+        <button id="btnCarregar" onclick="carregarTexto()" class="btn btn-light btn-lg px-5 fw-bold text-primary">
+            <span id="btnText">Carregar Conteúdo</span>
+            <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+        </button>
+    </div>
+</div>
+
+<div id="resultadoContainer" class="card result-card container mb-5">
+    <div class="card-header bg-white border-bottom-0 pt-4">
+        <h5 class="card-title text-primary"><i class="bi bi-file-text"></i> Conteúdo Extraído:</h5>
+    </div>
+    <div class="card-body">
+        <div id="textoRenderizado" class="text-content">
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function carregarTexto() {
+            const btn = document.getElementById('btnCarregar');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('btnSpinner');
+            const container = document.getElementById('resultadoContainer');
+            const output = document.getElementById('textoRenderizado');
+
+            // 1. Estado de Carregamento (Loading)
+            btn.disabled = true;
+            btnText.innerText = "Processando...";
+            spinner.classList.remove('d-none');
+            container.style.display = 'none'; // Esconde resultado anterior se houver
+
+            try {
+                // 2. Chamada ao Backend
+                // Nota: Verifique se a rota '/Home/Teste' está correta para seu controller
+                const response = await fetch('/Home/Teste');
+
+                if (!response.ok) {
+                    throw new Error(`Erro na requisição: ${response.statusText}`);
+                }
+
+                // 3. Obter o texto da resposta
+                const texto = await response.text();
+
+                // 4. Renderizar na tela
+                output.innerText = texto;
+                container.style.display = 'block'; // Mostra o card
+
+                // Scroll suave até o resultado
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (error) {
+                console.error(error);
+                alert("Ocorreu um erro ao tentar extrair o arquivo. Verifique o console.");
+            } finally {
+                // 5. Resetar estado do botão
+                btn.disabled = false;
+                btnText.innerText = "Carregar Novamente";
+                spinner.classList.add('d-none');
+            }
+        }
+    </script>
+}
